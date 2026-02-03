@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Notes Extractor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="background-gradient"></div>
+
+    <div class="container">
+
+        <!-- Simple Header -->
+        <header class="simple-header">
+            <h1 class="simple-title">📝 Meeting Notes Extractor</h1>
+            <p class="simple-subtitle">Transform your notes into actionable insights</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="simple-main">
+
+            <!-- Input Section -->
+            <section class="input-section glass-card">
+                <h2 class="section-heading">Your Meeting Notes</h2>
+
+                <form id="meeting-form">
+                    <textarea id="meeting-notes"
+                        placeholder="Paste your meeting notes here...&#10;&#10;Example: Team meeting on Project Alpha - Feb 3, 2026. Sarah will finalize the design by next week. John will handle the backend API by Friday..."
+                        rows="12"></textarea>
+
+                    <!-- File Upload Section -->
+                    <div class="file-upload-section">
+                        <input type="file" id="file-input" accept=".txt" hidden>
+                        <button type="button" id="upload-btn" class="btn-upload">
+                            📁 Choose File from Device
+                        </button>
+                        <span id="file-name" class="file-name"></span>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span>🚀</span> Analyze Notes
+                        </button>
+                        <button type="button" id="sample-btn" class="btn btn-secondary">
+                            <span>📄</span> Try Sample
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Loading -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="loader"></div>
+                <p>Analyzing your notes...</p>
+            </div>
+
+            <!-- Results -->
+            <div id="results-section" class="results-section hidden">
+
+                <div class="results-header">
+                    <h2 class="section-heading">Results</h2>
+                    <button id="export-btn" class="btn btn-secondary btn-sm">
+                        📥 Export
+                    </button>
+                </div>
+
+                <!-- Summary -->
+                <div class="result-box glass-card">
+                    <h3 class="box-title">📋 Summary</h3>
+                    <ol id="summary-list" class="summary-list"></ol>
+                </div>
+
+                <!-- Action Items -->
+                <div class="result-box glass-card">
+                    <h3 class="box-title">✅ Action Items</h3>
+                    <div class="table-wrapper">
+                        <table class="simple-table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Owner</th>
+                                    <th>Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody id="action-items-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Risks -->
+                <div class="result-box glass-card">
+                    <h3 class="box-title">⚠️ Risks</h3>
+                    <div id="risks-list" class="simple-list"></div>
+                </div>
+
+                <!-- Follow-ups -->
+                <div class="result-box glass-card">
+                    <h3 class="box-title">🔄 Follow-up Actions</h3>
+                    <div id="followup-list" class="simple-list"></div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Simple Footer -->
+        <footer class="simple-footer">
+            <p>© 2026 Meeting Notes Extractor</p>
+        </footer>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

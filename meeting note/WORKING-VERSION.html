@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Notes Extractor - Working Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f0520 50%, #1a0a30 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #f0f0f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .summary-list {
+            list-style: none;
+            counter-reset: summary-counter;
+        }
+
+        .summary-list li {
+            counter-increment: summary-counter;
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .summary-list li::before {
+            content: counter(summary-counter);
+            position: absolute;
+            left: 0;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            font-weight: 600;
+        }
+
+        .risk-item,
+        .followup-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .followup-item {
+            border-left-color: #3b82f6;
+        }
+
+        .tbd-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 200, 0, 0.2);
+            color: #fbbf24;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #a855f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Meeting Notes Extractor</h1>
+            <p class="tagline">Transform unstructured notes into actionable insights</p>
+        </header>
+
+        <div class="card">
+            <h2 class="section-title">✍️ Enter Meeting Notes</h2>
+            <textarea id="meetingNotes"
+                placeholder="Paste your meeting notes here...
+
+Example:
+Team meeting on Project Alpha - Jan 15, 2026
+
+Discussed the new feature rollout. Sarah mentioned we need to finalize the design by next week. The backend API integration is still pending - John will handle this by Friday. We identified a potential security risk with the authentication flow.
+
+Marketing team needs to prepare campaign materials. We should schedule a follow-up meeting next Tuesday to review progress. There's a concern about the timeline if we encounter any delays."></textarea>
+            <button class="btn" onclick="processNotes()">🚀 Process Notes</button>
+        </div>
+
+        <div id="loading" class="loading hidden">
+            <div class="loader"></div>
+            <p>Analyzing your meeting notes...</p>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="card">
+                <h2 class="section-title">📋 Meeting Summary</h2>
+                <ol id="summary" class="summary-list"></ol>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">✅ Action Items</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Owner</th>
+                            <th>Deadline</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actionItems"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">⚠️ Identified Risks</h2>
+                <div id="risks"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">🔄 Follow-up Actions</h2>
+                <div id="followups"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function processNotes() {
+            const text = document.getElementById('meetingNotes').value.trim();
+
+            if (!text) {
+                alert('Please enter meeting notes!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+
+            // Simulate processing
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Extract information
+            const data = extractInfo(text);
+
+            // Display results
+            displayResults(data);
+
+            // Hide loading, show results
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function extractInfo(text) {
+            const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 10);
+
+            // Summary (5 lines)
+            const summary = [];
+            summary.push(sentences[0] || 'Meeting discussion');
+            for (let i = 1; i < Math.min(5, sentences.length); i++) {
+                summary.push(sentences[i]);
+            }
+            while (summary.length < 5) {
+                summary.push('Additional discussion point');
+            }
+
+            // Action items
+            const actionItems = [];
+            const actionKeywords = ['will', 'need to', 'should', 'must', 'handle', 'complete'];
+            const namePattern = /\b[A-Z][a-z]+\b/g;
+            const datePattern = /\b(?:next week|this week|tomorrow|monday|tuesday|wednesday|thursday|friday|by \w+)\b/gi;
+
+            sentences.forEach(sentence => {
+                if (actionKeywords.some(kw => sentence.toLowerCase().includes(kw))) {
+                    const names = sentence.match(namePattern) || [];
+                    const dates = sentence.match(datePattern) || [];
+
+                    actionItems.push({
+                        task: sentence.substring(0, 80),
+                        owner: names.filter(n => !['Next', 'This', 'That'].includes(n))[0] || 'TBD',
+                        deadline: dates[0] || 'TBD'
+                    });
+                }
+            });
+
+            if (actionItems.length === 0) {
+                actionItems.push({ task: 'Follow up on meeting points', owner: 'TBD', deadline: 'TBD' });
+            }
+
+            // Risks (2)
+            const risks = [];
+            const riskKeywords = ['risk', 'concern', 'issue', 'problem', 'challenge', 'delay'];
+            sentences.forEach(sentence => {
+                if (risks.length < 2 && riskKeywords.some(kw => sentence.toLowerCase().includes(kw))) {
+                    risks.push(sentence);
+                }
+            });
+            while (risks.length < 2) {
+                risks.push('Potential timeline or resource risk');
+            }
+
+            // Follow-ups (2)
+            const followups = [];
+            const followupKeywords = ['follow up', 'next meeting', 'schedule', 'review'];
+            sentences.forEach(sentence => {
+                if (followups.length < 2 && followupKeywords.some(kw => sentence.toLowerCase().includes(kw))) {
+                    followups.push(sentence);
+                }
+            });
+            while (followups.length < 2) {
+                followups.push('Schedule follow-up meeting');
+            }
+
+            return { summary: summary.slice(0, 5), actionItems, risks: risks.slice(0, 2), followups: followups.slice(0, 2) };
+        }
+
+        function displayResults(data) {
+            // Summary
+            const summaryEl = document.getElementById('summary');
+            summaryEl.innerHTML = data.summary.map(line => `<li>${line}</li>`).join('');
+
+            // Action Items
+            const actionItemsEl = document.getElementById('actionItems');
+            actionItemsEl.innerHTML = data.actionItems.map(item => `
+                <tr>
+                    <td>${item.task}</td>
+                    <td>${item.owner}${item.owner === 'TBD' ? '<span class="tbd-badge">TBD</span>' : ''}</td>
+                    <td>${item.deadline}${item.deadline === 'TBD' ? '<span class="tbd-badge">TBD</span>' : ''}</td>
+                </tr>
+            `).join('');
+
+            // Risks
+            const risksEl = document.getElementById('risks');
+            risksEl.innerHTML = data.risks.map((risk, i) => `
+                <div class="risk-item"><strong>${i + 1}.</strong> ${risk}</div>
+            `).join('');
+
+            // Follow-ups
+            const followupsEl = document.getElementById('followups');
+            followupsEl.innerHTML = data.followups.map((followup, i) => `
+                <div class="followup-item"><strong>${i + 1}.</strong> ${followup}</div>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>

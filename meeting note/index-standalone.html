@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Convert unstructured meeting notes into structured summaries, action items, risks, and follow-up actions.">
+    <title>Meeting Notes to Action Extractor | Standalone Version</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="background-gradient"></div>
+
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <span class="logo-icon">📝</span>
+                Meeting Notes Extractor
+            </h1>
+            <p class="tagline">Transform unstructured notes into actionable insights</p>
+            <p class="mode-badge">🚀 Standalone Mode - No Server Required</p>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Input Section -->
+            <section class="input-section glass-card">
+                <h2 class="section-title">
+                    <span class="title-icon">✍️</span>
+                    Enter Meeting Notes
+                </h2>
+                <form id="meeting-form" class="meeting-form">
+                    <div class="form-group">
+                        <label for="meeting-notes" class="form-label">
+                            Paste your unstructured meeting notes below
+                        </label>
+                        <textarea id="meeting-notes" name="meetingNotes" class="form-textarea"
+                            placeholder="Example:&#10;&#10;Team meeting on Project Alpha - Jan 15, 2026&#10;&#10;Discussed the new feature rollout. Sarah mentioned we need to finalize the design by next week. The backend API integration is still pending - John will handle this by Friday. We identified a potential security risk with the authentication flow.&#10;&#10;Marketing team needs to prepare campaign materials. The client feedback on the prototype was positive. We should schedule a follow-up meeting next Tuesday to review progress. Mike will update the documentation.&#10;&#10;There's a concern about the timeline if we encounter any delays. Follow up with the client about their final requirements."
+                            rows="12" required></textarea>
+                        <div class="char-count">
+                            <span id="char-count">0</span> characters
+                        </div>
+                    </div>
+                    <button type="submit" id="process-btn" class="btn btn-primary">
+                        <span class="btn-icon">🚀</span>
+                        <span class="btn-text">Process Notes</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Loading State -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="loader"></div>
+                <p class="loading-text">Analyzing your meeting notes...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="results-section hidden">
+                <!-- Meeting Summary -->
+                <section class="result-card glass-card fade-in">
+                    <h2 class="section-title">
+                        <span class="title-icon">📋</span>
+                        Meeting Summary
+                    </h2>
+                    <div class="summary-content">
+                        <ol id="summary-list" class="summary-list"></ol>
+                    </div>
+                </section>
+
+                <!-- Action Items -->
+                <section class="result-card glass-card fade-in" style="animation-delay: 0.1s;">
+                    <h2 class="section-title">
+                        <span class="title-icon">✅</span>
+                        Action Items
+                    </h2>
+                    <div class="table-container">
+                        <table id="action-items-table" class="action-table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Owner</th>
+                                    <th>Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody id="action-items-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Risks -->
+                <section class="result-card glass-card fade-in" style="animation-delay: 0.2s;">
+                    <h2 class="section-title">
+                        <span class="title-icon">⚠️</span>
+                        Identified Risks
+                    </h2>
+                    <div id="risks-list" class="risks-list"></div>
+                </section>
+
+                <!-- Follow-up Actions -->
+                <section class="result-card glass-card fade-in" style="animation-delay: 0.3s;">
+                    <h2 class="section-title">
+                        <span class="title-icon">🔄</span>
+                        Follow-up Actions
+                    </h2>
+                    <div id="followup-list" class="followup-list"></div>
+                </section>
+
+                <!-- Export Button -->
+                <div class="export-section fade-in" style="animation-delay: 0.4s;">
+                    <button id="export-btn" class="btn btn-secondary">
+                        <span class="btn-icon">📥</span>
+                        <span class="btn-text">Export Results</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Meeting Notes Extractor. Standalone Version.</p>
+        </div>
+    </footer>
+
+    <script src="app-standalone.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "meeting-notes-extractor",
+  "version": "1.0.0",
+  "description": "AI-powered meeting notes to action extractor - converts unstructured meeting notes into structured summaries, action items, risks, and follow-up actions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "meeting",
+    "notes",
+    "action-items",
+    "ai",
+    "text-processing",
+    "project-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "@google/generative-ai": "^0.1.3",
+    "dotenv": "^16.3.1"
+  }
+}
